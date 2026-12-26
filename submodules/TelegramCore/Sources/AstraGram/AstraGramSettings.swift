@@ -455,7 +455,8 @@ public struct AstraGramSettingsValues: Codable, Equatable {
         confirmStickerSend: Bool,
         hapticFeedback: Bool,
         messageFiltersEnabled: Bool,
-        messageFilters: [String]
+        messageFilters: [String],
+        visualFlex: Bool = false
     ) {
         self.hideOnlineStatus = hideOnlineStatus
         self.hideReadReceipts = hideReadReceipts
@@ -680,6 +681,7 @@ public struct AstraGramSettingsValues: Codable, Equatable {
         self.hapticFeedback = try container.decodeIfPresent(Bool.self, forKey: .hapticFeedback) ?? d.hapticFeedback
         self.messageFiltersEnabled = try container.decodeIfPresent(Bool.self, forKey: .messageFiltersEnabled) ?? d.messageFiltersEnabled
         self.messageFilters = try container.decodeIfPresent([String].self, forKey: .messageFilters) ?? d.messageFilters
+        self.visualFlex = try container.decodeIfPresent(Bool.self, forKey: .visualFlex) ?? d.visualFlex
     }
 
     /// Ghost mode as one switch: on when every part of it is on.
@@ -698,6 +700,10 @@ public struct AstraGramSettingsValues: Codable, Equatable {
         self.hideTyping = enabled
         self.hideMessageContentsRead = enabled
     }
+
+    /// OpenCCGram «Дополнительные функции»: Visual Flex — local visual Stars/Gifts showcase (700 000 ⭐),
+    /// shown only on this device. Real balances and gifts are never touched.
+    public var visualFlex: Bool = false
 
     /// The largest limit for the kept media the app works with (the settings offer less).
     public static let maxKeptMediaLimitGB = 1000

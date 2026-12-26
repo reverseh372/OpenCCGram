@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 OLD_ID = 'ph.telegra.Telegraph'
-NEW_ID = 'com.astragram.ios'
+NEW_ID = 'com.openccgram.ios'
 MARKER = 'AstraSeparateID'
 # Belong to Telegram's own App ID; no one else's certificate can have them.
 DROPPED_ENTITLEMENTS = ['com.apple.developer.in-app-payments', 'com.apple.developer.associated-domains']

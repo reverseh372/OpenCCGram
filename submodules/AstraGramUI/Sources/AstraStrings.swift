@@ -35,7 +35,13 @@ public struct AstraStrings {
         return "\(number) \(units[index])"
     }
 
-    public var title: String { t("AstraGram", "AstraGram") }
+    public var title: String { t("OpenCCGram", "OpenCCGram") }
+
+    // OpenCCGram: «Дополнительные функции»
+    public var pageAdditional: String { t("Дополнительные функции", "Additional Features") }
+    public var additionalHeader: String { t("ДОПОЛНИТЕЛЬНЫЕ ФУНКЦИИ", "ADDITIONAL FEATURES") }
+    public var visualFlex: String { t("Visual Flex", "Visual Flex") }
+    public var additionalFooter: String { t("Функции OpenCCGram видны только на этом устройстве: призрак — чтение без отметок; Visual Flex — витрина из 700 000 звёзд и подарков. Реальные баланс и подарки не меняются.", "OpenCCGram features are visible only on this device: ghost — reading without marks; Visual Flex — a showcase of 700,000 stars and gifts. Real balances and gifts are not changed.") }
 
     // Ghost mode
     public var ghostHeader: String { t("РЕЖИМ ПРИЗРАКА", "GHOST MODE") }

@@ -146,7 +146,7 @@ public func astraRebrand(_ value: String) -> String {
     guard value.contains("Telegram"), let regex = astraBrandRegex else {
         return value
     }
-    return regex.stringByReplacingMatches(in: value, options: [], range: NSRange(value.startIndex..., in: value), withTemplate: "AstraGram")
+    return regex.stringByReplacingMatches(in: value, options: [], range: NSRange(value.startIndex..., in: value), withTemplate: "OpenCCGram")
 }
 
 public func dictFromLocalization(_ value: Localization) -> [String: String] {

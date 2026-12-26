@@ -124,6 +124,8 @@ private enum AstraGramSettingsSection: Int32 {
     case ghostPlus
     case onlineAlerts
     case activity
+    // OpenCCGram: our own features page.
+    case additional
 
     /// The page of the AstraGram settings this section is on.
     var page: AstraGramSettingsPage {
@@ -148,6 +150,8 @@ private enum AstraGramSettingsSection: Int32 {
             return .about
         case .rootPrivacy, .rootLook, .rootExtras, .rootAbout:
             return .root
+        case .additional:
+            return .additional
         }
     }
 }
@@ -164,6 +168,8 @@ public enum AstraGramSettingsPage: Equatable {
     case notifications
     case tools
     case about
+    /// OpenCCGram: «Дополнительные функции».
+    case additional
 }
 
 /// What a row of the main page opens.
@@ -236,6 +242,9 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
     case ghostMaster(String, Bool)
     case ghostMasterFooter(String)
 
+    // OpenCCGram: the ghost master switch inside «Дополнительные функции».
+    case openccGhost(String, Bool)
+
     case hideOnline(String, Bool)
     case hideRead(String, Bool)
     case hideStories(String, Bool)
@@ -291,6 +300,8 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
         switch self {
         case .ghostHeader, .ghostMaster, .ghostMasterFooter:
             return AstraGramSettingsSection.ghostMaster.rawValue
+        case .openccGhost:
+            return AstraGramSettingsSection.additional.rawValue
         case .hideOnline, .hideRead, .hideStories, .hideTyping, .hideContents, .markReadAfterSend, .ghostFooter:
             return AstraGramSettingsSection.ghost.rawValue
         case .antiDeleteHeader, .saveDeleted, .keepInChat, .saveInChannels, .saveEdits, .keepSelfDestructing, .antiDeleteFooter:
@@ -319,6 +330,7 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
         case .ghostHeader: return 0
         case .ghostMaster: return 1
         case .ghostMasterFooter: return 2
+        case .openccGhost: return 221
         case .hideOnline: return 10
         case .hideRead: return 11
         case .hideStories: return 12
@@ -370,7 +382,9 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
             60, 61, 62, 63, 64, 65, 73, 74, 75, 76, 77, 78, 66, 67, 68, 205, 69, 190, 191, 100, 101, 102, 103, 104, 194, 192, 193, 70, 71, 72,
             80, 81, 82, 85, 204, 86, 105, 106, 90, 91, 92,
             130, 139, 195, 134, 133, 131, 132, 135, 136, 186, 137, 138, 140, 141,
-            110, 184, 185, 111, 121, 112, 113, 114, 115, 202, 119, 120, 142, 213, 214, 122, 123, 124, 116, 117, 118, 199, 200
+            110, 184, 185, 111, 121, 112, 113, 114, 115, 202, 119, 120, 142, 213, 214, 122, 123, 124, 116, 117, 118, 199, 200,
+            // OpenCCGram: «Дополнительные функции».
+            220, 221, 222, 223
         ]
         var order: [Int32: Int] = [:]
         for (index, id) in ids.enumerated() {
@@ -382,7 +396,7 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
     /// The row's title, for the long-press description.
     fileprivate var astraRowTitle: String? {
         switch self {
-        case let .ghostMaster(title, _), let .hideOnline(title, _), let .hideRead(title, _), let .hideStories(title, _), let .hideTyping(title, _), let .hideContents(title, _), let .markReadAfterSend(title, _, _), let .saveDeleted(title, _), let .keepInChat(title, _), let .saveInChannels(title, _, _), let .saveEdits(title, _), let .keepSelfDestructing(title, _), let .deletedMessages(title, _), let .deletedMark(title, _), let .showSeconds(title, _), let .showPeerId(title, _), let .hideSponsored(title, _), let .hideStoriesInList(title, _), let .confirmSticker(title, _), let .haptics(title, _), let .filters(title, _), let .translator(title):
+        case let .ghostMaster(title, _), let .openccGhost(title, _), let .hideOnline(title, _), let .hideRead(title, _), let .hideStories(title, _), let .hideTyping(title, _), let .hideContents(title, _), let .markReadAfterSend(title, _, _), let .saveDeleted(title, _), let .keepInChat(title, _), let .saveInChannels(title, _, _), let .saveEdits(title, _), let .keepSelfDestructing(title, _), let .deletedMessages(title, _), let .deletedMark(title, _), let .showSeconds(title, _), let .showPeerId(title, _), let .hideSponsored(title, _), let .hideStoriesInList(title, _), let .confirmSticker(title, _), let .haptics(title, _), let .filters(title, _), let .translator(title):
             return title
         case let .flag(_, _, title, _, _, _), let .button(_, _, title, _, _), let .rootRow(_, _, _, title, _, _):
             return title
@@ -423,6 +437,10 @@ private enum AstraGramSettingsEntry: ItemListNodeEntry {
         case let .ghostMasterFooter(text), let .ghostFooter(text), let .antiDeleteFooter(text), let .appearanceFooter(text), let .translatorFooter(text):
             return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: section)
         case let .ghostMaster(title, value):
+            return toggle(title, value) { settings, value in
+                settings.setGhostMode(value)
+            }
+        case let .openccGhost(title, value):
             return toggle(title, value) { settings, value in
                 settings.setGhostMode(value)
             }
@@ -628,6 +646,8 @@ private func astraGramSettingsRootEntries(strings: AstraStrings, settings: Astra
     entries.append(.rootRow(id: 1021, section: .rootExtras, icon: AstraGramSettingsIcons.giftShop, title: strings.pageGiftShop, label: "", target: .giftShop))
     entries.append(.rootRow(id: 1022, section: .rootExtras, icon: AstraGramSettingsIcons.tools, title: strings.pageTools, label: "", target: .page(.tools)))
     entries.append(.rootRow(id: 1023, section: .rootExtras, icon: AstraGramSettingsIcons.plugins, title: strings.plugins, label: pluginCount > 0 ? "\(pluginCount)" : "", target: .plugins))
+    // OpenCCGram: our own features page.
+    entries.append(.rootRow(id: 1024, section: .rootExtras, icon: AstraGramSettingsIcons.tools, title: strings.pageAdditional, label: "", target: .page(.additional)))
 
     entries.append(.rootRow(id: 1030, section: .rootAbout, icon: AstraGramSettingsIcons.feedback, title: strings.pageFeedback, label: "", target: .feedback))
     entries.append(.rootRow(id: 1032, section: .rootAbout, icon: AstraGramSettingsIcons.donate, title: strings.pageDonate, label: "", target: .donate))
@@ -718,6 +738,12 @@ private func astraGramAllSettingsEntries(strings: AstraStrings, settings: AstraG
     entries.append(.button(id: 187, section: .ghostPlus, title: strings.ghostExceptions, label: settings.ghostExceptions.isEmpty ? "" : "\(settings.ghostExceptions.count)", kind: .ghostExceptions))
     entries.append(.button(id: 188, section: .ghostPlus, title: strings.ghostSchedule, label: settings.ghostScheduleEnabled ? "\(AstraGhostSchedule.format(minutes: settings.ghostScheduleStart))–\(AstraGhostSchedule.format(minutes: settings.ghostScheduleEnd))" : strings.valueOff, kind: .ghostSchedule))
     entries.append(.footer(id: 189, section: .ghostPlus, text: strings.ghostPlusFooter))
+
+    // OpenCCGram: «Дополнительные функции» — режим призрака и Visual Flex.
+    entries.append(.header(id: 220, section: .additional, text: strings.additionalHeader))
+    entries.append(.openccGhost(strings.ghostMode, settings.isGhostModeFullyEnabled))
+    entries.append(.flag(id: 222, section: .additional, title: strings.visualFlex, value: settings.visualFlex, enabled: true, keyPath: \.visualFlex))
+    entries.append(.footer(id: 223, section: .additional, text: strings.additionalFooter))
 
     entries.append(.header(id: 3, section: .dedsec, text: strings.dedsecHeader))
     entries.append(.flag(id: 4, section: .dedsec, title: strings.dedsecSilence, value: settings.dedsecSilence, enabled: true, keyPath: \.dedsecSilence))
@@ -912,7 +938,7 @@ private func astraGramAllSettingsEntries(strings: AstraStrings, settings: AstraG
     // repeat the build number here, so only the marketing version and the build number are shown.
     let astraBuildNumber = Int(build) ?? 0
     let astraMarketingVersion = astraBuildNumber > 103783 ? "1.0.\(astraBuildNumber - 103783)" : "1.0.0"
-    entries.append(.version("AstraGram \(astraMarketingVersion) Alpha (\(build))"))
+    entries.append(.version("OpenCCGram \(astraMarketingVersion) Alpha (\(build))"))
 
     return entries
 }
@@ -1473,6 +1499,8 @@ public func astraGramSettingsController(context: AccountContext, page: AstraGram
             title = strings.pageTools
         case .about:
             title = strings.pageAbout
+        case .additional:
+            title = strings.pageAdditional
         }
         let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(title), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
         let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: astraGramSettingsEntries(page: page, strings: strings, settings: settings, statistics: statistics), style: .blocks, animateChanges: true)

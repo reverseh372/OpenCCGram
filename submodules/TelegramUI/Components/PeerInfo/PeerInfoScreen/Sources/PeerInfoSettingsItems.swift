@@ -259,7 +259,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         notificationsWarning = false
     }
     // AstraGram settings, first in the section.
-    items[.advanced]!.append(PeerInfoScreenDisclosureItem(id: 7, label: AstraGramSettings.current.isGhostModePartiallyEnabled ? .text(presentationData.strings.baseLanguageCode.astraUsesRussianTexts ? "Призрак" : "Ghost") : .none, text: "AstraGram", icon: PresentationResourcesSettings.astraGram, action: {
+    items[.advanced]!.append(PeerInfoScreenDisclosureItem(id: 7, label: AstraGramSettings.current.isGhostModePartiallyEnabled ? .text(presentationData.strings.baseLanguageCode.astraUsesRussianTexts ? "Призрак" : "Ghost") : .none, text: "OpenCCGram", icon: PresentationResourcesSettings.astraGram, action: {
         interaction.openSettings(.astraGram)
     }))
     items[.advanced]!.append(PeerInfoScreenDisclosureItem(id: 0, label: notificationsWarning ? .badge("!", presentationData.theme.list.itemDestructiveColor) : .none, text: presentationData.strings.Settings_NotificationsAndSounds, icon: PresentationResourcesSettings.notifications, labelAccessibilityText: notificationsWarning ? presentationData.strings.VoiceOver_TabBar_AttentionRequired : nil, action: {
@@ -294,7 +294,9 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
     // AstraGram: the balances the user made up (the triple tap menu) stand in for the real ones here and on
     // the screens these rows open, with a mark. Everything that spends keeps the real balance.
     let astraOwnValues = AstraOwnProfile.values(accountPeerId: context.account.peerId)
-    if let starsBalance = astraOwnValues.stars.map({ StarsAmount(value: $0, nanos: 0) }) ?? data.starsState?.balance {
+    // OpenCCGram: Visual Flex shows a 700 000 ⭐ showcase instead of the real balance (this device only).
+    let starsBalance = AstraGramSettings.current.visualFlex ? StarsAmount(value: 700_000, nanos: 0) : (astraOwnValues.stars.map({ StarsAmount(value: $0, nanos: 0) }) ?? data.starsState?.balance)
+    if let starsBalance {
         if !isPremiumDisabled || abs(starsBalance.value) > 0 {
             let balanceText: NSAttributedString
             if abs(starsBalance.value) > 0 || astraOwnValues.stars != nil {
@@ -302,7 +304,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
                 let smallLabelFont = Font.regular(floor(presentationData.listsFontSize.itemListBaseFontSize / 17.0 * 13.0))
                 let labelFont = Font.regular(presentationData.listsFontSize.itemListBaseFontSize)
                 let labelColor = presentationData.theme.list.itemSecondaryTextColor
-                balanceText = astraMarked(tonAmountAttributedString(formattedLabel, integralFont: labelFont, fractionalFont: smallLabelFont, color: labelColor, decimalSeparator: presentationData.dateTimeFormat.decimalSeparator), isCustom: astraOwnValues.stars != nil, font: labelFont, color: labelColor)
+                balanceText = astraMarked(tonAmountAttributedString(formattedLabel, integralFont: labelFont, fractionalFont: smallLabelFont, color: labelColor, decimalSeparator: presentationData.dateTimeFormat.decimalSeparator), isCustom: astraOwnValues.stars != nil || AstraGramSettings.current.visualFlex, font: labelFont, color: labelColor)
             } else {
                 balanceText = NSAttributedString()
             }
